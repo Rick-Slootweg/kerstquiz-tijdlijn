@@ -51,6 +51,7 @@
     <div class="label" id="u-label"></div>
     <div class="groteuitslag" id="u-kop"></div>
     <p class="uitleg" id="u-tekst"></p>
+    <div id="u-artikel"></div>
     <div class="lijst" id="u-lijst"></div>
   </div>
 </section>
@@ -196,7 +197,7 @@
       let h = "";
       for (let i = 0; i <= staat.lijn.length; i++) {
         const isGekozen = gekozen === i;
-        h += `<button class="tgat ${isGekozen ? "gekozen" : ""}" data-gat="${i}" ${open ? "" : "disabled"}>${isGekozen ? "Hier ✓" : "Hier invoegen"}</button>`;
+        h += `<button class="tgat ${isGekozen ? "gekozen" : ""}" data-gat="${i}" ${open ? "" : "disabled"}>${isGekozen ? "Hier ✓" : "Hier: " + gatTekst(i)}</button>`;
         if (i < staat.lijn.length) {
           const k = staat.lijn[i];
           h += `<div class="kaart tkaart soort-${S.esc(k.soort || "")}"><span class="jaar">${k.jaar}</span><span class="wat">${S.esc(k.wat)}</span></div>`;
@@ -219,6 +220,7 @@
     toon("s-uitslag");
     $("u-label").textContent = staat.label;
     $("u-lijst").innerHTML = "";
+    $("u-artikel").innerHTML = "";
     if (!staat.onthuld || !staat.uitslag) {
       $("u-kop").textContent = "Kijk naar het grote scherm…";
       $("u-tekst").textContent = "";
@@ -233,6 +235,10 @@
       $("u-kop").textContent = u.goed.length ? "Helaas, net mis." : "Niemand had het goed.";
     }
     $("u-tekst").textContent = u.wat + ": " + u.jaar + ".";
+    // Het krantenberichtje, zodra het ook op het grote scherm staat.
+    $("u-artikel").innerHTML = u.artikel
+      ? `<div class="kaart knip tartikel">${u.kop ? `<h3>${S.esc(u.kop)}</h3>` : ""}<p>${u.plaats ? `<b>${S.esc(u.plaats.toUpperCase())}, ${u.jaar} –</b> ` : ""}${S.esc(u.artikel)}</p></div>`
+      : "";
     $("u-lijst").innerHTML = ranglijst();
   }
 
@@ -244,6 +250,7 @@
 
   function tekenEinde(t) {
     toon("s-uitslag");
+    $("u-artikel").innerHTML = "";
     $("u-label").textContent = "Tijdlijn";
     if (!staat.onthuld) {
       $("u-kop").textContent = "Kijk naar het grote scherm…";
