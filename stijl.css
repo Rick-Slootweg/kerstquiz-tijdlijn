@@ -263,6 +263,8 @@ body.tel { overflow: hidden; overscroll-behavior: none; touch-action: manipulati
 .s input { font: inherit; font-size: 1.2rem; font-weight: 700; width: 100%; min-height: 58px; padding: 0 1em; border: 1.5px solid var(--inkt); border-radius: 2px; background: var(--vel); color: var(--inkt); margin: 18px 0 12px; }
 .fout { color: var(--rood); min-height: 1.5em; font-weight: 700; }
 .knop.vol { width: 100%; min-height: 58px; font-size: 1.3rem; }
+.knop[hidden] { display: none; }
+#g-zeker { flex: none; animation: ploft 260ms var(--curve) both; }
 .tel .kop { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .tel .kop .cijfer { font: 900 1.7rem var(--kop); }
 .tel .kop + .kop { border-top: 1px solid var(--inkt); padding-top: 6px; }

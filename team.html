@@ -43,6 +43,7 @@
   </div>
   <div class="kaart opdracht" id="g-kaart"></div>
   <div class="meld" id="g-meld" aria-live="polite"></div>
+  <button class="knop vol" id="g-zeker" hidden>Zeker weten</button>
   <div id="t-lijn"></div>
 </section>
 
@@ -84,6 +85,7 @@
   let mijnKeuze = null;      // {kaart, gat}: wat ik net koos, voordat het grote scherm het bevestigt
   let gefeest = "";
   let lijnSleutel = "";
+  let mijnBevestiging = null; // kaartnummer waarvoor ik net 'Zeker weten' tikte
 
   const verb = S.verbind("tl-" + kamer, opBericht);
 
@@ -99,6 +101,8 @@
     }
     if (ik && !m.teams.find((t) => t.id === ik.id)) meld();
     if (vorig && vorig.kaart !== m.kaart && m.fase === "kaart") tril(60);
+    // 'Zeker weten' niet aangekomen bij het grote scherm? Nog een keer sturen.
+    if (ik && m.fase === "kaart" && mijnBevestiging === m.kaart && !(m.bevestigd || {})[ik.id]) verb.stuur({ type: "bevestig", id: ik.id, kaart: m.kaart });
     teken();
   }
 
@@ -124,11 +128,20 @@
 
   $("t-lijn").onclick = (e) => {
     const b = e.target.closest(".tgat");
-    if (!b || b.disabled || !staat || staat.fase !== "kaart" || !ik) return;
+    if (!b || b.disabled || !staat || staat.fase !== "kaart" || !ik || vast()) return;
     const gat = Number(b.dataset.gat);
     mijnKeuze = { kaart: staat.kaart, gat };
     tril(30);
     verb.stuur({ type: "kies", id: ik.id, kaart: staat.kaart, gat });
+    teken();
+  };
+
+  $("g-zeker").onclick = () => {
+    if (!staat || staat.fase !== "kaart" || staat.pauze || !ik || keuze() === null) return;
+    tril([40, 30, 60]);
+    mijnBevestiging = staat.kaart;
+    verb.stuur({ type: "bevestig", id: ik.id, kaart: staat.kaart });
+    lijnSleutel = "";
     teken();
   };
 
@@ -140,6 +153,11 @@
     if (mijnKeuze && mijnKeuze.kaart === staat.kaart && staat.fase === "kaart") return mijnKeuze.gat;
     const k = staat.keuzes ? staat.keuzes[ik.id] : undefined;
     return k === undefined ? null : k;
+  }
+
+  // Heeft ons team de keuze voor deze kaart al vastgelegd?
+  function vast() {
+    return !!(staat && ik && ((staat.bevestigd || {})[ik.id] || mijnBevestiging === staat.kaart));
   }
 
   // Beschrijft een gat in woorden, voor de melding onder de kaart.
@@ -176,7 +194,8 @@
     $("g-kaart").className = "kaart opdracht soort-" + S.esc(nk.soort || "");
     $("g-kaart").innerHTML = `<div class="datum"><span class="soort">${SOORTNAAM[nk.soort] || "Nieuws"}</span><span class="jaar">????</span></div><div class="wat">${S.esc(nk.wat)}</div>`;
 
-    const open = staat.fase === "kaart" && !staat.pauze;
+    const isVast = vast();
+    const open = staat.fase === "kaart" && !staat.pauze && !isVast;
     const gekozen = keuze();
     const melding = $("g-meld");
     melding.className = "meld";
@@ -186,18 +205,22 @@
       melding.textContent = "Even pauze. Kijk naar het grote scherm.";
     } else if (gekozen === null) {
       melding.innerHTML = "Waar hoort dit bericht? <b>Tik op de plek</b> in het archief.";
+    } else if (isVast) {
+      const nog = staat.teams.filter((x) => !(staat.bevestigd || {})[x.id] && x.id !== ik.id).length;
+      melding.innerHTML = "Vastgelegd: <b>" + gatTekst(gekozen) + "</b>. " + (nog ? "Wachten op " + (nog === 1 ? "nog 1 team" : "nog " + nog + " teams") + "…" : "Alle teams zijn klaar!");
     } else {
-      melding.innerHTML = "Gekozen: <b>" + gatTekst(gekozen) + "</b>. Wisselen mag tot de tijd om is.";
+      melding.innerHTML = "Gekozen: <b>" + gatTekst(gekozen) + "</b>. Zeker? Dan tik je op de knop. Wisselen mag nog.";
     }
+    $("g-zeker").hidden = !(staat.fase === "kaart" && !staat.pauze && gekozen !== null && !isVast);
 
     // De lijn alleen opnieuw opbouwen als er iets verandert, anders springt het scrollen.
-    const sleutel = [staat.kaart, staat.fase, open, gekozen, staat.lijn.length].join("|");
+    const sleutel = [staat.kaart, staat.fase, open, gekozen, staat.lijn.length, isVast].join("|");
     if (sleutel !== lijnSleutel) {
       lijnSleutel = sleutel;
       let h = "";
       for (let i = 0; i <= staat.lijn.length; i++) {
         const isGekozen = gekozen === i;
-        h += `<button class="tgat ${isGekozen ? "gekozen" : ""}" data-gat="${i}" ${open ? "" : "disabled"}>${isGekozen ? "Hier ✓" : "Hier: " + gatTekst(i)}</button>`;
+        h += `<button class="tgat ${isGekozen ? "gekozen" : ""}" data-gat="${i}" ${open ? "" : "disabled"}>${isGekozen ? (isVast ? "Hier, vastgelegd ✓" : "Hier ✓") : "Hier: " + gatTekst(i)}</button>`;
         if (i < staat.lijn.length) {
           const k = staat.lijn[i];
           h += `<div class="kaart tkaart soort-${S.esc(k.soort || "")}"><span class="jaar">${k.jaar}</span><span class="wat">${S.esc(k.wat)}</span></div>`;
