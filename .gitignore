@@ -1,0 +1,7 @@
+# Niet online: de gebeurtenissen en het grote scherm blijven op de laptop aan de beamer.
+scherm.html
+gebeurtenissen.js
+instellingen.js
+*.cmd
+.impeccable/
+PRODUCT.md

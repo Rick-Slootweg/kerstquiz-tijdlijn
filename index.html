@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tijdlijn</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body class="begin">
+  <main>
+    <h1>De Tijdlijn</h1>
+    <div class="lijnen"></div>
+    <div class="sub"><span>Kerstquiz-editie</span><span>Leeff &amp; Gift Stories</span></div>
+    <form onsubmit="event.preventDefault(); location.href='team.html?k=' + encodeURIComponent(this.k.value.trim().toUpperCase())">
+      <div><label for="k">Code van het grote scherm</label>
+      <div style="display:flex;gap:12px"><input id="k" name="k" maxlength="4" autocomplete="off" required>
+      <button class="knop">Meedoen</button></div></div>
+    </form>
+  </main>
+</body>
+</html>
