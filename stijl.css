@@ -306,3 +306,6 @@ body.tel { overflow: hidden; overscroll-behavior: none; touch-action: manipulati
   .tel .s { padding-left: 6vw; padding-right: 6vw; }
   .tel .midden { max-width: 640px; margin-left: auto; margin-right: auto; width: 100%; }
 }
+
+/* Ingebed in De Kerstquiz: de grote quiz regelt een nieuw spel, niet de ronde. */
+.ingebed #nieuw { display: none !important; }
